@@ -11,7 +11,7 @@ const CONFIG = {
 
   // ⚠️ MODO PRUEBA: Ponelo en true mientras editás para poder abrir TODOS los días.
   // Antes de compartir el link definitivo, cambialo a false.
-  previewUnlockAll: false,
+  previewUnlockAll: true,
 };
 
 /* ============================================================================
