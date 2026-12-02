@@ -124,6 +124,7 @@ const ADVENT_DAYS = [
     day: 24,
     icon: "🎁",
     title: "Feliz navidad, mi vida!",
+    type: "image",
     imageUrl: "assets/arte24dediciembre.png",
     text: "Espero que esta nochebuena sea la mas linda de toda tu vida, te dejo este arte que comisione hace tiempo, que sepas que te amo mucho, muchisimo mi amor."
   },
