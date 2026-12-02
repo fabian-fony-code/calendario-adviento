@@ -1,0 +1,384 @@
+:root {
+  --bg-top: #0b1d26;
+  --bg-bottom: #143642;
+  --card-red: #b91c1c;
+  --card-red-dark: #7f1d1d;
+  --card-green: #15803d;
+  --card-green-dark: #14532d;
+  --gold: #fbbf24;
+  --gold-soft: #fde68a;
+  --cream: #fffbeb;
+  --text-dark: #1f2937;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  min-height: 100vh;
+  font-family: 'Quicksand', sans-serif;
+  background: radial-gradient(circle at top, var(--bg-bottom), var(--bg-top) 75%);
+  color: var(--cream);
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+#snow-canvas {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Luces navideñas superiores */
+.lights {
+  display: flex;
+  justify-content: center;
+  gap: 1.4rem;
+  margin-bottom: 1rem;
+}
+
+.lights span {
+  width: 12px;
+  height: 18px;
+  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+  animation: glow 1.8s infinite alternate;
+}
+
+.lights span:nth-child(4n+1) { background: #ef4444; box-shadow: 0 0 12px #ef4444; }
+.lights span:nth-child(4n+2) { background: #fbbf24; box-shadow: 0 0 12px #fbbf24; animation-delay: 0.4s; }
+.lights span:nth-child(4n+3) { background: #22c55e; box-shadow: 0 0 12px #22c55e; animation-delay: 0.8s; }
+.lights span:nth-child(4n+4) { background: #38bdf8; box-shadow: 0 0 12px #38bdf8; animation-delay: 1.2s; }
+
+@keyframes glow {
+  from { opacity: 0.45; transform: scale(0.92); }
+  to   { opacity: 1;    transform: scale(1.08); }
+}
+
+.hero {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  padding: 1.5rem 1rem 1rem;
+}
+
+.hero h1 {
+  font-family: 'Mountains of Christmas', cursive;
+  font-size: clamp(2.1rem, 5vw, 3.4rem);
+  color: var(--gold);
+  text-shadow: 0 3px 12px rgba(0, 0, 0, 0.5);
+  letter-spacing: 1px;
+}
+
+.subtitle {
+  margin-top: 0.35rem;
+  font-size: 1.05rem;
+  color: #e2e8f0;
+}
+
+.status-bar {
+  display: inline-block;
+  margin-top: 0.9rem;
+  padding: 0.45rem 1rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(251, 191, 36, 0.35);
+  font-size: 0.9rem;
+  color: var(--gold-soft);
+}
+
+.container {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 1.25rem;
+  flex: 1;
+}
+
+/* Cuadrícula de 12 casillas (4x3 en escritorio, 2x6 en celular) */
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 1.15rem;
+}
+
+.door {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  border-radius: 18px;
+  border: 2px dashed rgba(253, 230, 138, 0.55);
+  background: linear-gradient(145deg, var(--card-red), var(--card-red-dark));
+  color: var(--cream);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.35);
+  transition: transform 0.25s ease, box-shadow 0.25s ease, filter 0.25s ease;
+  user-select: none;
+}
+
+.door:nth-child(even) {
+  background: linear-gradient(145deg, var(--card-green), var(--card-green-dark));
+}
+
+/* Casilla especial para el 24 */
+.door.special-24 {
+  border: 2px solid var(--gold);
+  box-shadow: 0 0 22px rgba(251, 191, 36, 0.35);
+}
+
+.door:hover:not(.locked) {
+  transform: translateY(-5px) scale(1.02);
+  box-shadow: 0 14px 28px rgba(0, 0, 0, 0.45);
+}
+
+.door.locked {
+  filter: grayscale(0.45) brightness(0.75);
+  cursor: not-allowed;
+}
+
+.door.opened {
+  background: linear-gradient(145deg, #fffbeb, #fef3c7);
+  color: var(--text-dark);
+  border: 2px solid var(--gold);
+}
+
+.door-number {
+  font-family: 'Mountains of Christmas', cursive;
+  font-size: 3.1rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.door-icon {
+  font-size: 1.65rem;
+  margin-top: 0.4rem;
+}
+
+.door-label {
+  margin-top: 0.45rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+  opacity: 0.9;
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px) rotate(-2deg); }
+  75% { transform: translateX(6px) rotate(2deg); }
+}
+
+.door.shake {
+  animation: shake 0.35s ease;
+}
+
+/* Modal */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(5, 15, 22, 0.78);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  z-index: 20;
+}
+
+.modal-overlay.hidden {
+  display: none;
+}
+
+.modal-card {
+  position: relative;
+  width: 100%;
+  max-width: 540px;
+  max-height: 88vh;
+  overflow-y: auto;
+  background: var(--cream);
+  color: var(--text-dark);
+  border-radius: 22px;
+  border: 3px solid var(--gold);
+  padding: 1.6rem;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+  animation: popIn 0.25s ease;
+}
+
+@keyframes popIn {
+  from { opacity: 0; transform: scale(0.9); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+.modal-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: none;
+  background: #fee2e2;
+  color: #991b1b;
+  font-weight: 700;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.modal-close:hover {
+  background: #fecaca;
+}
+
+.modal-header {
+  text-align: center;
+  margin-bottom: 1.1rem;
+}
+
+.day-badge {
+  display: inline-block;
+  background: var(--card-red);
+  color: #fff;
+  padding: 0.25rem 0.85rem;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  margin-bottom: 0.4rem;
+}
+
+.modal-header h2 {
+  font-family: 'Mountains of Christmas', cursive;
+  font-size: 2rem;
+  color: var(--card-red-dark);
+}
+
+.modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  line-height: 1.6;
+  font-size: 1rem;
+}
+
+.modal-body img {
+  width: 100%;
+  max-height: 330px;
+  object-fit: contain;
+  border-radius: 14px;
+  background: #f3f4f6;
+  border: 2px solid #fde68a;
+}
+
+.voucher-box {
+  background: linear-gradient(135deg, #fef3c7, #fde68a);
+  border: 2px dashed #b45309;
+  border-radius: 14px;
+  padding: 1.1rem;
+  text-align: center;
+}
+
+.voucher-box strong {
+  display: block;
+  font-size: 1.15rem;
+  color: #78350f;
+  margin-bottom: 0.35rem;
+}
+
+.action-btn {
+  display: inline-block;
+  text-align: center;
+  text-decoration: none;
+  background: var(--card-green);
+  color: #fff;
+  font-weight: 700;
+  padding: 0.7rem 1.2rem;
+  border-radius: 12px;
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 0.95rem;
+  transition: background 0.2s;
+}
+
+.action-btn:hover {
+  background: var(--card-green-dark);
+}
+
+/* Estilos de minijuegos */
+.game-box {
+  background: #0f2936;
+  color: #fff;
+  border-radius: 14px;
+  padding: 0.9rem;
+  text-align: center;
+}
+
+.game-canvas {
+  display: block;
+  margin: 0.6rem auto;
+  background: linear-gradient(to bottom, #102a43, #243b53);
+  border-radius: 10px;
+  border: 2px solid var(--gold);
+  max-width: 100%;
+  touch-action: none;
+}
+
+.quiz-options {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  margin-top: 0.6rem;
+}
+
+.quiz-opt {
+  padding: 0.65rem 0.9rem;
+  border-radius: 10px;
+  border: 2px solid #cbd5e1;
+  background: #fff;
+  cursor: pointer;
+  font-family: inherit;
+  font-weight: 700;
+  text-align: left;
+}
+
+.quiz-opt:hover {
+  border-color: var(--card-green);
+  background: #f0fdf4;
+}
+
+/* Toast de notificación */
+.toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #1f2937;
+  color: var(--gold-soft);
+  border: 1px solid var(--gold);
+  padding: 0.75rem 1.3rem;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 0.92rem;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+  z-index: 30;
+}
+
+.toast.hidden {
+  display: none;
+}
+
+.footer {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  padding: 1.2rem;
+  font-size: 0.85rem;
+  color: #cbd5e1;
+}

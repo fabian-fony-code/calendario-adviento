@@ -1,0 +1,481 @@
+/* ============================================================================
+   CONFIGURACIÓN GENERAL
+   ============================================================================ */
+const CONFIG = {
+  year: 2026,
+  month: 12, // Diciembre
+  // Desfase horario respecto a UTC:
+  // -5 para Perú/Colombia/Ecuador | -3 para Argentina/Chile
+  // Poné null si querés usar la hora local del dispositivo que abre la página.
+  utcOffsetHours: -5,
+
+  // ⚠️ MODO PRUEBA: Ponelo en true mientras editás para poder abrir TODOS los días.
+  // Antes de compartir el link definitivo, cambialo a false.
+  previewUnlockAll: false,
+};
+
+/* ============================================================================
+   CONTENIDO DE CADA DÍA (13 AL 24 DE DICIEMBRE)
+   Tipos disponibles:
+   - "message" : Texto + opcional link externo
+   - "image"   : Foto o dibujo (guardalo en carpeta assets/) + dedicatoria
+   - "voucher" : Vale / cupón canjeable + descripción
+   - "game_catch": Minijuego de atrapar regalos con Santa/Trineo
+   - "quiz"    : Adivinanza o trivia interactiva con recompensa al acertar
+   ============================================================================ */
+const ADVENT_DAYS = [
+  {
+    day: 13,
+    icon: "✨",
+    title: "¡Empieza la cuenta regresiva!",
+    type: "message",
+    text: "Desde hoy hasta Navidad, cada día vas a poder abrir una casilla nueva acá. Espero que te saque una sonrisa cada vez que entres.",
+  },
+  {
+    day: 14,
+    icon: "🎨",
+    title: "Un dibujito navideño",
+    type: "image",
+    // Reemplazá esta ruta por tu imagen dentro de assets/, ej: "assets/dibujo14.png"
+    imageUrl: "https://placehold.co/600x400/15803d/fffbeb?text=Tu+Arte+o+Foto+Aqui",
+    text: "Acá podés poner un dibujo hecho por vos, una ilustración o un pixel art festivo.",
+  },
+  {
+    day: 15,
+    icon: "🛷",
+    title: "Minijuego: Atrapa los regalos",
+    type: "game_catch",
+    targetScore: 10,
+    text: "Mové el trineo con el mouse, el dedo o las flechas y juntá 10 regalos antes de que caigan.",
+    winMessage: "¡Excelente puntería navideña! Desbloqueaste el paso al día siguiente 🎄",
+  },
+  {
+    day: 16,
+    icon: "🎵",
+    title: "Canción del día",
+    type: "message",
+    text: "Una canción para escuchar hoy mientras tomás algo rico y te ponés en modo navideño.",
+    linkLabel: "Escuchar canción 🎧",
+    linkUrl: "https://www.youtube.com/watch?v=aAkMkVFwAoo",
+  },
+  {
+    day: 17,
+    icon: "📸",
+    title: "Recuerdo especial",
+    type: "image",
+    imageUrl: "https://placehold.co/600x400/b91c1c/fffbeb?text=Foto+Especial",
+    text: "Una foto que me gusta mucho y quería dejar guardada en este calendario.",
+  },
+  {
+    day: 18,
+    icon: "🧩",
+    title: "Adivinanza navideña",
+    type: "quiz",
+    question: "¿Qué cosa siempre llega en diciembre pero nunca se queda en enero?",
+    options: [
+      "El frío del polo norte",
+      "La Nochebuena",
+      "Los turrones sobrantes",
+    ],
+    correctIndex: 1,
+    rewardText: "¡Correcto! Ya falta menos para Nochebuena ✨",
+  },
+  {
+    day: 19,
+    icon: "🎟️",
+    title: "Vale especial",
+    type: "voucher",
+    voucherTitle: "VALE POR UNA NOCHE DE PELÍCULAS",
+    text: "Canjeable por ver juntos la película que vos elijas, con comida rica incluida.",
+  },
+  {
+    day: 20,
+    icon: "🖼️",
+    title: "Arte pixelado / Ilustración",
+    type: "image",
+    imageUrl: "https://placehold.co/600x400/143642/fbbf24?text=Arte+Dia+20",
+    text: "Otro detalle visual preparado especialmente para este día.",
+  },
+  {
+    day: 21,
+    icon: "🌟",
+    title: "Un deseo para vos",
+    type: "message",
+    text: "Quería aprovechar este día para recordarte lo importante que sos y todo lo lindo que se viene.",
+  },
+  {
+    day: 22,
+    icon: "🦌",
+    title: "Desafío rápido de renos",
+    type: "quiz",
+    question: "¿Cómo se llama el reno más famoso de Santa por su nariz roja?",
+    options: ["Cometa", "Rodolfo (Rudolph)", "Relámpago"],
+    correctIndex: 1,
+    rewardText: "¡Exacto! Rodolfo ya está listo para guiar el trineo 🛷",
+  },
+  {
+    day: 23,
+    icon: "🍪",
+    title: "La previa de Nochebuena",
+    type: "message",
+    text: "¡Mañana es 24! Prepará algo rico porque mañana se abre la última casilla del calendario.",
+  },
+  {
+    day: 24,
+    icon: "🎁",
+    title: "¡Feliz Nochebuena y Feliz Navidad!",
+    type: "voucher",
+    voucherTitle: "SORPRESA FINAL DE NAVIDAD 🎄",
+    text: "¡Llegaste al día 24! Gracias por abrir cada casilla. Hoy te espera tu regalo de Navidad.",
+  },
+];
+
+/* ============================================================================
+   LÓGICA DE FECHAS, ESTADO Y RENDERIZADO
+   ============================================================================ */
+const STORAGE_KEY = "advent_opened_days_2026";
+let openedDays = new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"));
+let activeGameCleanup = null;
+
+function getCurrentCalendarDate() {
+  const now = new Date();
+  if (CONFIG.utcOffsetHours === null) {
+    return {
+      year: now.getFullYear(),
+      month: now.getMonth() + 1,
+      day: now.getDate(),
+    };
+  }
+  const utcMs = now.getTime() + now.getTimezoneOffset() * 60000;
+  const target = new Date(utcMs + CONFIG.utcOffsetHours * 3600000);
+  return {
+    year: target.getUTCFullYear(),
+    month: target.getUTCMonth() + 1,
+    day: target.getUTCDate(),
+  };
+}
+
+function isDayUnlocked(dayNumber) {
+  if (CONFIG.previewUnlockAll) return true;
+  const today = getCurrentCalendarDate();
+  if (today.year > CONFIG.year) return true;
+  if (today.year < CONFIG.year) return false;
+  if (today.month > CONFIG.month) return true;
+  if (today.month < CONFIG.month) return false;
+  return today.day >= dayNumber;
+}
+
+function saveOpenedDay(dayNumber) {
+  openedDays.add(dayNumber);
+  localStorage.setItem(STORAGE_KEY, JSON.stringify([...openedDays]));
+}
+
+function showToast(msg) {
+  const toast = document.getElementById("toast");
+  toast.textContent = msg;
+  toast.classList.remove("hidden");
+  clearTimeout(toast._timer);
+  toast._timer = setTimeout(() => toast.classList.add("hidden"), 2800);
+}
+
+function renderStatusBar() {
+  const bar = document.getElementById("status-bar");
+  const today = getCurrentCalendarDate();
+  if (CONFIG.previewUnlockAll) {
+    bar.textContent = "🛠️ Modo vista previa activo (todas las casillas desbloqueadas)";
+    return;
+  }
+  if (today.month === CONFIG.month && today.day >= 13 && today.day <= 24) {
+    bar.textContent = `📅 Hoy es ${today.day} de diciembre · Casillas abiertas: ${openedDays.size}/12`;
+  } else if (today.month === CONFIG.month && today.day < 13) {
+    const diff = 13 - today.day;
+    bar.textContent = `⏳ Falta${diff === 1 ? "" : "n"} ${diff} día${diff === 1 ? "" : "s"} para abrir la primera casilla`;
+  } else {
+    bar.textContent = `🎄 Casillas abiertas: ${openedDays.size}/12`;
+  }
+}
+
+function renderGrid() {
+  const grid = document.getElementById("calendar-grid");
+  grid.innerHTML = "";
+
+  ADVENT_DAYS.forEach((item) => {
+    const unlocked = isDayUnlocked(item.day);
+    const opened = openedDays.has(item.day);
+
+    const card = document.createElement("button");
+    card.type = "button";
+    card.className = "door";
+    if (item.day === 24) card.classList.add("special-24");
+    if (!unlocked) card.classList.add("locked");
+    if (opened) card.classList.add("opened");
+
+    card.innerHTML = `
+      <span class="door-number">${item.day}</span>
+      <span class="door-icon">${unlocked ? item.icon : "🔒"}</span>
+      <span class="door-label">${
+        !unlocked ? "Bloqueado" : opened ? "Abierto ✓" : "¡Abrir!"
+      }</span>
+    `;
+
+    card.addEventListener("click", () => {
+      if (!unlocked) {
+        card.classList.remove("shake");
+        void card.offsetWidth;
+        card.classList.add("shake");
+        showToast(`🎅 ¡Todavía no! Volvé el ${item.day} de diciembre.`);
+        return;
+      }
+      saveOpenedDay(item.day);
+      renderGrid();
+      renderStatusBar();
+      openDayModal(item);
+    });
+
+    grid.appendChild(card);
+  });
+}
+
+/* ============================================================================
+   MODAL Y MINIJUEGOS
+   ============================================================================ */
+function openDayModal(item) {
+  if (activeGameCleanup) {
+    activeGameCleanup();
+    activeGameCleanup = null;
+  }
+
+  const overlay = document.getElementById("modal-overlay");
+  const badge = document.getElementById("modal-day-badge");
+  const title = document.getElementById("modal-title");
+  const body = document.getElementById("modal-body");
+
+  badge.textContent = `${item.day} de Diciembre`;
+  title.textContent = item.title;
+  body.innerHTML = "";
+
+  if (item.type === "image" && item.imageUrl) {
+    const img = document.createElement("img");
+    img.src = item.imageUrl;
+    img.alt = item.title;
+    body.appendChild(img);
+  }
+
+  if (item.type === "voucher") {
+    const box = document.createElement("div");
+    box.className = "voucher-box";
+    box.innerHTML = `<strong>${item.voucherTitle}</strong><span>${item.text}</span>`;
+    body.appendChild(box);
+  } else if (item.text) {
+    const p = document.createElement("p");
+    p.textContent = item.text;
+    body.appendChild(p);
+  }
+
+  if (item.linkUrl) {
+    const link = document.createElement("a");
+    link.href = item.linkUrl;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.className = "action-btn";
+    link.textContent = item.linkLabel || "Abrir enlace";
+    body.appendChild(link);
+  }
+
+  if (item.type === "quiz") {
+    renderQuiz(body, item);
+  }
+
+  if (item.type === "game_catch") {
+    renderCatchGame(body, item);
+  }
+
+  overlay.classList.remove("hidden");
+}
+
+function closeModal() {
+  if (activeGameCleanup) {
+    activeGameCleanup();
+    activeGameCleanup = null;
+  }
+  document.getElementById("modal-overlay").classList.add("hidden");
+}
+
+function renderQuiz(container, item) {
+  const qEl = document.createElement("p");
+  qEl.innerHTML = `<strong>${item.question}</strong>`;
+  container.appendChild(qEl);
+
+  const optsDiv = document.createElement("div");
+  optsDiv.className = "quiz-options";
+
+  const feedback = document.createElement("p");
+  feedback.style.fontWeight = "700";
+
+  item.options.forEach((optText, idx) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "quiz-opt";
+    btn.textContent = optText;
+    btn.addEventListener("click", () => {
+      if (idx === item.correctIndex) {
+        feedback.style.color = "#15803d";
+        feedback.textContent = item.rewardText;
+      } else {
+        feedback.style.color = "#b91c1c";
+        feedback.textContent = "¡Casi! Probá con otra opción 🎄";
+      }
+    });
+    optsDiv.appendChild(btn);
+  });
+
+  container.appendChild(optsDiv);
+  container.appendChild(feedback);
+}
+
+function renderCatchGame(container, item) {
+  const box = document.createElement("div");
+  box.className = "game-box";
+
+  const scoreLabel = document.createElement("div");
+  scoreLabel.textContent = `Regalos atrapados: 0 / ${item.targetScore}`;
+
+  const canvas = document.createElement("canvas");
+  canvas.width = 340;
+  canvas.height = 240;
+  canvas.className = "game-canvas";
+
+  const resultMsg = document.createElement("div");
+  resultMsg.style.marginTop = "0.4rem";
+  resultMsg.style.color = "#fde68a";
+  resultMsg.style.fontWeight = "700";
+
+  box.appendChild(scoreLabel);
+  box.appendChild(canvas);
+  box.appendChild(resultMsg);
+  container.appendChild(box);
+
+  const ctx = canvas.getContext("2d");
+  let sleighX = canvas.width / 2;
+  let score = 0;
+  let won = false;
+  let gifts = [];
+  let frameId;
+  let spawnTimer = 0;
+
+  const moveHandler = (clientX) => {
+    const rect = canvas.getBoundingClientRect();
+    const scaleX = canvas.width / rect.width;
+    sleighX = Math.max(25, Math.min(canvas.width - 25, (clientX - rect.left) * scaleX));
+  };
+
+  const onMouseMove = (e) => moveHandler(e.clientX);
+  const onTouchMove = (e) => {
+    if (e.touches[0]) moveHandler(e.touches[0].clientX);
+  };
+
+  canvas.addEventListener("mousemove", onMouseMove);
+  canvas.addEventListener("touchmove", onTouchMove, { passive: true });
+
+  function loop() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    spawnTimer++;
+    if (spawnTimer % 42 === 0 && !won) {
+      gifts.push({
+        x: 20 + Math.random() * (canvas.width - 40),
+        y: -15,
+        speed: 2.1 + Math.random() * 1.4,
+        emoji: Math.random() > 0.3 ? "🎁" : "⭐",
+      });
+    }
+
+    ctx.font = "26px serif";
+    ctx.textAlign = "center";
+    ctx.fillText("🛷", sleighX, canvas.height - 16);
+
+    for (let i = gifts.length - 1; i >= 0; i--) {
+      const g = gifts[i];
+      g.y += g.speed;
+      ctx.fillText(g.emoji, g.x, g.y);
+
+      if (Math.abs(g.x - sleighX) < 30 && g.y > canvas.height - 42 && g.y < canvas.height - 8) {
+        gifts.splice(i, 1);
+        if (!won) {
+          score++;
+          scoreLabel.textContent = `Regalos atrapados: ${score} / ${item.targetScore}`;
+          if (score >= item.targetScore) {
+            won = true;
+            resultMsg.textContent = item.winMessage;
+          }
+        }
+      } else if (g.y > canvas.height + 20) {
+        gifts.splice(i, 1);
+      }
+    }
+
+    frameId = requestAnimationFrame(loop);
+  }
+
+  loop();
+
+  activeGameCleanup = () => {
+    cancelAnimationFrame(frameId);
+    canvas.removeEventListener("mousemove", onMouseMove);
+    canvas.removeEventListener("touchmove", onTouchMove);
+  };
+}
+
+/* ============================================================================
+   NIEVE DE FONDO
+   ============================================================================ */
+function initSnow() {
+  const canvas = document.getElementById("snow-canvas");
+  const ctx = canvas.getContext("2d");
+  let w = (canvas.width = window.innerWidth);
+  let h = (canvas.height = window.innerHeight);
+
+  window.addEventListener("resize", () => {
+    w = canvas.width = window.innerWidth;
+    h = canvas.height = window.innerHeight;
+  });
+
+  const flakes = Array.from({ length: 65 }, () => ({
+    x: Math.random() * w,
+    y: Math.random() * h,
+    r: 1.5 + Math.random() * 3,
+    d: 0.5 + Math.random() * 1.2,
+  }));
+
+  function drawSnow() {
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = "rgba(255, 255, 255, 0.75)";
+    ctx.beginPath();
+    flakes.forEach((f) => {
+      ctx.moveTo(f.x, f.y);
+      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      f.y += f.d;
+      f.x += Math.sin(f.y * 0.01) * 0.4;
+      if (f.y > h) {
+        f.y = -5;
+        f.x = Math.random() * w;
+      }
+    });
+    ctx.fill();
+    requestAnimationFrame(drawSnow);
+  }
+
+  drawSnow();
+}
+
+/* ============================================================================
+   INICIALIZACIÓN
+   ============================================================================ */
+document.getElementById("modal-close").addEventListener("click", closeModal);
+document.getElementById("modal-overlay").addEventListener("click", (e) => {
+  if (e.target.id === "modal-overlay") closeModal();
+});
+
+initSnow();
+renderStatusBar();
+renderGrid();
