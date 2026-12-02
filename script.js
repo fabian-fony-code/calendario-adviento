@@ -123,10 +123,9 @@ const ADVENT_DAYS = [
   {
     day: 24,
     icon: "🎁",
-    title: "¡Feliz Nochebuena y Feliz Navidad!",
-    type: "voucher",
-    voucherTitle: "SORPRESA FINAL DE NAVIDAD 🎄",
-    text: "¡Llegaste al día 24! Gracias por abrir cada casilla. Hoy te espera tu regalo de Navidad.",
+    title: "Feliz navidad, mi vida!",
+    imageUrl: "assets/arte24dediciembre.png",
+    text: "Espero que esta nochebuena sea la mas linda de toda tu vida, te dejo este arte que comisione hace tiempo, que sepas que te amo mucho, muchisimo mi amor."
   },
 ];
 
