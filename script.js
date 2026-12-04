@@ -27,7 +27,7 @@ const ADVENT_DAYS = [
   {
     day: 13,
     icon: "✨",
-    title: "¡Empieza el calendariom, mi vida!",
+    title: "¡Empieza el calendario, mi vida!",
     type: "image",
     imageUrl: "assets/imagendelosmiis.png",
     text: "Y empezaremos con un pequeño recordatorio de nuestros miis que creamos! ¿Como estaran esos dos? La ultima vez que los vi, estaban casados, y a punto de tener un niño! Seguramente estaran medio viejitos ahora con todo lo que paso.",
@@ -35,20 +35,20 @@ const ADVENT_DAYS = [
   {
     day: 14,
     icon: "🎨",
-    title: "Un dibujito navideño",
-    type: "image",
-    // Reemplazá esta ruta por tu imagen dentro de assets/, ej: "assets/dibujo14.png"
-    imageUrl: "https://placehold.co/600x400/15803d/fffbeb?text=Tu+Arte+o+Foto+Aqui",
-    text: "Acá podés poner un dibujo hecho por vos, una ilustración o un pixel art festivo.",
+    title: "¿Empezamos el dia con una cancion?",
+    type: "message",
+    linkLabel: "¡Dale con todo! 🗣️",
+    linkUrl: "https://www.youtube.com/watch?v=KHBi-luZMq4",
+    text: "Esta cancion es algo que podria representar nuestro amor, y tambien acompañando lo que es este verano maldito... Pero que a tu lado es bonito",
   },
   {
     day: 15,
     icon: "🛷",
-    title: "Minijuego: Atrapa los regalos",
+    title: "Un minijuego para que la pases lindote mi amor!",
     type: "game_catch",
     targetScore: 10,
-    text: "Mové el trineo con el mouse, el dedo o las flechas y juntá 10 regalos antes de que caigan.",
-    winMessage: "¡Excelente puntería navideña! Desbloqueaste el paso al día siguiente 🎄",
+    text: "Mové el trineo con el mouse, el dedo o las flechas y juntá 10 regalos antes de que caigan, dale con todo!",
+    winMessage: "¡Bien hecho mi amor! ¡Esto desbloquea el siguiente dia, precioso!",
   },
   {
     day: 16,
