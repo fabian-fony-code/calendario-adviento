@@ -27,9 +27,10 @@ const ADVENT_DAYS = [
   {
     day: 13,
     icon: "✨",
-    title: "¡Empieza la cuenta regresiva!",
-    type: "message",
-    text: "Desde hoy hasta Navidad, cada día vas a poder abrir una casilla nueva acá. Espero que te saque una sonrisa cada vez que entres.",
+    title: "¡Empieza el calendariom, mi vida!",
+    type: "image",
+    imageUrl: "assets/imagendelosmiis.png",
+    text: "Y empezaremos con un pequeño recordatorio de nuestros miis que creamos! ¿Como estaran esos dos? La ultima vez que los vi, estaban casados, y a punto de tener un niño! Seguramente estaran medio viejitos ahora con todo lo que paso.",
   },
   {
     day: 14,
