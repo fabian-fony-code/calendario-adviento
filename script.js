@@ -479,3 +479,163 @@ document.getElementById("modal-overlay").addEventListener("click", (e) => {
 initSnow();
 renderStatusBar();
 renderGrid();
+
+/* ============================================================================
+   ZOOM INTERACTIVO AL HACER CLICK EN IMÁGENES
+   ============================================================================ */
+(() => {
+  const overlay = document.getElementById("img-zoom-overlay");
+  const target = document.getElementById("img-zoom-target");
+  const canvas = document.getElementById("img-zoom-canvas");
+  const percentLabel = document.getElementById("zoom-percent");
+  const btnIn = document.getElementById("zoom-in-btn");
+  const btnOut = document.getElementById("zoom-out-btn");
+  const btnReset = document.getElementById("zoom-reset-btn");
+  const btnClose = document.getElementById("zoom-close-btn");
+
+  if (!overlay || !target || !canvas) return;
+
+  let scale = 1;
+  let offsetX = 0;
+  let offsetY = 0;
+  let isDragging = false;
+  let didDrag = false;
+  let startX = 0;
+  let startY = 0;
+
+  const MIN_SCALE = 1;
+  const MAX_SCALE = 4;
+
+  const renderTransform = () => {
+    target.style.transform = `translate(${offsetX}px, ${offsetY}px) scale(${scale})`;
+    target.classList.toggle("zoomed", scale > 1);
+    if (percentLabel) percentLabel.textContent = `${Math.round(scale * 100)}%`;
+  };
+
+  const resetZoom = () => {
+    scale = 1;
+    offsetX = 0;
+    offsetY = 0;
+    renderTransform();
+  };
+
+  const updateZoom = (newScale, clientX, clientY) => {
+    const clamped = Math.min(MAX_SCALE, Math.max(MIN_SCALE, newScale));
+    if (clamped === 1) {
+      resetZoom();
+      return;
+    }
+
+    if (typeof clientX === "number" && typeof clientY === "number") {
+      const rect = target.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const dx = clientX - cx;
+      const dy = clientY - cy;
+      const factor = clamped / scale;
+      offsetX = offsetX * factor - dx * (factor - 1);
+      offsetY = offsetY * factor - dy * (factor - 1);
+    }
+
+    scale = clamped;
+    renderTransform();
+  };
+
+  const openOverlay = (src, alt) => {
+    target.src = src;
+    target.alt = alt || "Imagen ampliada";
+    resetZoom();
+    overlay.classList.add("open");
+    overlay.setAttribute("aria-hidden", "false");
+  };
+
+  const closeOverlay = () => {
+    overlay.classList.remove("open");
+    overlay.setAttribute("aria-hidden", "true");
+    isDragging = false;
+    target.classList.remove("dragging");
+  };
+
+  // Detecta cualquier imagen clickeada fuera del visor de zoom (ej. dentro de un modal)
+  document.addEventListener("click", (e) => {
+    if (overlay.classList.contains("open")) return;
+    if (e.target.closest("#img-zoom-overlay")) return;
+
+    const img = e.target.closest("img");
+    if (img && (img.currentSrc || img.src)) {
+      e.preventDefault();
+      e.stopPropagation();
+      openOverlay(img.currentSrc || img.src, img.alt);
+    }
+  });
+
+  btnIn?.addEventListener("click", () => updateZoom(scale + 0.5));
+  btnOut?.addEventListener("click", () => updateZoom(scale - 0.5));
+  btnReset?.addEventListener("click", resetZoom);
+  btnClose?.addEventListener("click", closeOverlay);
+
+  canvas.addEventListener("click", (e) => {
+    if (e.target === canvas) closeOverlay();
+  });
+
+  canvas.addEventListener(
+    "wheel",
+    (e) => {
+      if (!overlay.classList.contains("open")) return;
+      e.preventDefault();
+      const step = e.deltaY < 0 ? 0.35 : -0.35;
+      updateZoom(scale + step, e.clientX, e.clientY);
+    },
+    { passive: false }
+  );
+
+  target.addEventListener("pointerdown", (e) => {
+    if (scale <= 1) return;
+    isDragging = true;
+    didDrag = false;
+    startX = e.clientX - offsetX;
+    startY = e.clientY - offsetY;
+    target.classList.add("dragging");
+    target.setPointerCapture(e.pointerId);
+  });
+
+  target.addEventListener("pointermove", (e) => {
+    if (!isDragging) return;
+    const nextX = e.clientX - startX;
+    const nextY = e.clientY - startY;
+    if (Math.abs(nextX - offsetX) > 3 || Math.abs(nextY - offsetY) > 3) {
+      didDrag = true;
+    }
+    offsetX = nextX;
+    offsetY = nextY;
+    renderTransform();
+  });
+
+  const stopDragging = () => {
+    if (!isDragging) return;
+    isDragging = false;
+    target.classList.remove("dragging");
+  };
+
+  target.addEventListener("pointerup", stopDragging);
+  target.addEventListener("pointercancel", stopDragging);
+
+  target.addEventListener("click", (e) => {
+    e.stopPropagation();
+    if (didDrag) {
+      didDrag = false;
+      return;
+    }
+    if (scale <= 1.05) {
+      updateZoom(2, e.clientX, e.clientY);
+    } else {
+      resetZoom();
+    }
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && overlay.classList.contains("open")) {
+      closeOverlay();
+    }
+  });
+})();

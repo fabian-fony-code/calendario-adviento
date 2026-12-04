@@ -50,6 +50,19 @@
     Hecho con cariño para esta Navidad ✨
   </footer>
 
-  <script src="script.js"></script>
+  
+  <div id="img-zoom-overlay" class="img-zoom-overlay" aria-hidden="true">
+    <div class="img-zoom-bar">
+      <button type="button" id="zoom-out-btn" title="Alejar">−</button>
+      <span id="zoom-percent">100%</span>
+      <button type="button" id="zoom-in-btn" title="Acercar">+</button>
+      <button type="button" id="zoom-reset-btn" title="Restablecer">Restablecer</button>
+     <button type="button" id="zoom-close-btn" title="Cerrar">✕</button>
+  </div>
+  <div id="img-zoom-canvas" class="img-zoom-canvas">
+    <img id="img-zoom-target" src="" alt="Imagen ampliada" />
+  </div>
+</div>
+<script src="script.js"></script>
 </body>
 </html>

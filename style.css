@@ -382,3 +382,82 @@ body {
   font-size: 0.85rem;
   color: #cbd5e1;
 }
+
+.img-zoom-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: none;
+  flex-direction: column;
+  background: rgba(10, 8, 18, 0.92);
+  backdrop-filter: blur(5px);
+}
+
+.img-zoom-overlay.open {
+  display: flex;
+}
+
+.img-zoom-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.7rem 1rem;
+  background: rgba(24, 18, 38, 0.9);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.img-zoom-bar button {
+  background: #2b2142;
+  color: #fffbeb;
+  border: 1px solid rgba(251, 191, 36, 0.55);
+  border-radius: 8px;
+  padding: 0.35rem 0.75rem;
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.img-zoom-bar button:hover {
+  background: #3f3161;
+}
+
+#zoom-percent {
+  min-width: 3.5rem;
+  text-align: center;
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: #fffbeb;
+}
+
+.img-zoom-canvas {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 1rem;
+  touch-action: none;
+}
+
+#img-zoom-target {
+  max-width: 92vw;
+  max-height: 82vh;
+  object-fit: contain;
+  border-radius: 10px;
+  user-select: none;
+  -webkit-user-drag: none;
+  cursor: zoom-in;
+  transition: transform 0.12s ease-out;
+  will-change: transform;
+}
+
+#img-zoom-target.zoomed {
+  cursor: grab;
+  transition: none;
+}
+
+#img-zoom-target.dragging {
+  cursor: grabbing;
+}
