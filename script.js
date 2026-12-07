@@ -735,21 +735,40 @@ renderGrid();
 })();
 
 /* ============================================================================
-   SORPRESA SECRETA DEL 25 DE DICIEMBRE EN LA GRILLA
+   SORPRESA SECRETA DEL 25 DE DICIEMBRE (PERSISTENTE EN LA GRILLA)
    ============================================================================ */
 (() => {
-  const btn = document.getElementById("secret-25-btn");
-  if (!btn) return;
+  const grid = document.getElementById("calendar-grid");
+  if (!grid) return;
 
   const now = new Date();
   const isDec25OrLater = now.getMonth() === 11 && now.getDate() >= 25;
   const isSecretTest = new URLSearchParams(window.location.search).get("test25") === "1";
 
-  if (isDec25OrLater || isSecretTest) {
+  if (!isDec25OrLater && !isSecretTest) return;
+
+  function ensureSecret25Button() {
+    let btn = document.getElementById("secret-25-btn");
+    if (!btn) {
+      btn = document.createElement("button");
+      btn.type = "button";
+      btn.id = "secret-25-btn";
+      btn.className = "secret-25-btn";
+      btn.innerHTML = `✨ 25<br /><span class="secret-25-sub">¡Feliz Navidad! 🎁</span>`;
+      btn.addEventListener("click", () => {
+        alert("🎄 ¡Feliz Navidad! Acá va tu sorpresa final del 25.");
+      });
+    }
     btn.hidden = false;
+    if (grid.lastElementChild !== btn) {
+      grid.appendChild(btn);
+    }
   }
 
-  btn.addEventListener("click", () => {
-    alert("🎄 ¡Feliz Navidad! Acá va tu sorpresa final del 25.");
+  ensureSecret25Button();
+
+  const observer = new MutationObserver(() => {
+    ensureSecret25Button();
   });
+  observer.observe(grid, { childList: true });
 })();
