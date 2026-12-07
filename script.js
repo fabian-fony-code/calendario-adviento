@@ -640,3 +640,59 @@ renderGrid();
     }
   });
 })();
+
+/* ============================================================================
+   INTRO PARALLAX MULTICAPA Y ZOOM-IN
+   ============================================================================ */
+(() => {
+  const splash = document.getElementById("intro-splash");
+  const layers = document.querySelectorAll(".parallax-layer");
+  const enterBtn = document.getElementById("intro-enter-btn");
+
+  if (!splash || !layers.length) return;
+
+  let isEntering = false;
+
+  const triggerZoomEnter = () => {
+    if (isEntering) return;
+    isEntering = true;
+    splash.classList.add("is-zooming");
+
+    layers.forEach((layer) => {
+      const targetZoom = parseFloat(layer.dataset.zoom || "1.5");
+      layer.style.transform = `translate3d(0, 0, 0) scale(${targetZoom})`;
+    });
+
+    setTimeout(() => {
+      splash.classList.add("is-leaving");
+      splash.setAttribute("aria-hidden", "true");
+    }, 520);
+  };
+
+  splash.addEventListener("mousemove", (e) => {
+    if (isEntering) return;
+    const normX = e.clientX / window.innerWidth - 0.5;
+    const normY = e.clientY / window.innerHeight - 0.5;
+
+    layers.forEach((layer) => {
+      const depth = parseFloat(layer.dataset.depth || "20");
+      const moveX = -normX * depth;
+      const moveY = -normY * depth;
+      layer.style.transform = `translate3d(${moveX}px, ${moveY}px, 0) scale(1.02)`;
+    });
+  });
+
+  splash.addEventListener("mouseleave", () => {
+    if (isEntering) return;
+    layers.forEach((layer) => {
+      layer.style.transform = "translate3d(0, 0, 0) scale(1)";
+    });
+  });
+
+  enterBtn?.addEventListener("click", (e) => {
+    e.stopPropagation();
+    triggerZoomEnter();
+  });
+
+  splash.addEventListener("click", triggerZoomEnter);
+})();
