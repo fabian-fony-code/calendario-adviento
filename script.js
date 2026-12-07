@@ -22,6 +22,7 @@ const CONFIG = {
    - "voucher" : Vale / cupón canjeable + descripción
    - "game_catch": Minijuego de atrapar regalos con Santa/Trineo
    - "quiz"    : Adivinanza o trivia interactiva con recompensa al acertar
+   - "pdf"     : PDF Soporte
    ============================================================================ */
 const ADVENT_DAYS = [
   {
@@ -94,31 +95,32 @@ const ADVENT_DAYS = [
     title: "Que bonitos los gays!",
     type: "image",
     imageUrl: "https://placehold.co/600x400/143642/fbbf24?text=Arte+Dia+20",
-    text: "Dia 20! Oye, ya queda poquito para llegar al dia 24, que onda? Quieres llegar antes? Pues espera 4 dias!",
+    text: "Dia 20! Oye, ya queda poquito para llegar al dia 24, que onda? Quieres llegar antes? Pues espera 4 dias! Hecho por @",
   },
   {
     day: 21,
     icon: "🌟",
-    title: "Un deseo para vos",
+    title: "Otra cancion para empezar este dia!",
     type: "message",
-    text: "Quería aprovechar este día para recordarte lo importante que sos y todo lo lindo que se viene.",
+    linkLabel: "Escuchala, mi amor! 💜",
+    linkUrl: "https://www.youtube.com/watch?v=gaA7RAy5rYg",
+    text: "Una cancion conocida, pero bastante linda de igual manera, mi corazon mio! Te adoro.",
   },
   {
     day: 22,
-    icon: "🦌",
-    title: "Desafío rápido de renos",
-    type: "quiz",
-    question: "¿Cómo se llama el reno más famoso de Santa por su nariz roja?",
-    options: ["Cometa", "Rodolfo (Rudolph)", "Relámpago"],
-    correctIndex: 1,
-    rewardText: "¡Exacto! Rodolfo ya está listo para guiar el trineo 🛷",
+    icon: "🎄",
+    title: "Otro recuerdito...",
+    type: "image",
+    imageUrl: "",
+    text: "¿Recuerdas, amor? Cuando juntamos nuestras manos, para formar un corazoncito!"
   },
   {
     day: 23,
     icon: "🍪",
-    title: "La previa de Nochebuena",
-    type: "message",
-    text: "¡Mañana es 24! Prepará algo rico porque mañana se abre la última casilla del calendario.",
+    title: "Otro vale!",
+    type: "voucher",
+    voucherTitle: "VALE PARA VERME COCINAR ALGO",
+    text: "En enero o 31 muy seguramente este solo, asi que aprovecha...",
   },
   {
     day: 24,
