@@ -696,3 +696,41 @@ renderGrid();
 
   splash.addEventListener("click", triggerZoomEnter);
 })();
+
+/* ============================================================================
+   MÚSICA DE FONDO EN LOOP
+   ============================================================================ */
+(() => {
+  const bgMusic = document.getElementById("bg-music");
+  const toggleBtn = document.getElementById("music-toggle-btn");
+
+  if (!bgMusic || !toggleBtn) return;
+
+  bgMusic.volume = 0.25;
+  let started = false;
+
+  const updateIcon = () => {
+    toggleBtn.textContent = bgMusic.paused ? "🔇" : "🔊";
+  };
+
+  const startMusicOnFirstInteraction = () => {
+    if (started) return;
+    started = true;
+    bgMusic.play().then(updateIcon).catch(() => {
+      started = false;
+    });
+  };
+
+  document.addEventListener("click", startMusicOnFirstInteraction, { once: true });
+
+  toggleBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    started = true;
+    if (bgMusic.paused) {
+      bgMusic.play().then(updateIcon);
+    } else {
+      bgMusic.pause();
+      updateIcon();
+    }
+  });
+})();
