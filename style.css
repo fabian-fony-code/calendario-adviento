@@ -642,3 +642,45 @@ body {
   transform: scale(1.08);
   background: rgba(56, 39, 96, 0.96);
 }
+
+/* ============================================================================
+   CASILLA / BOTÓN SECRETO DEL 25 DE DICIEMBRE (AL LADO DEL 24)
+   ============================================================================ */
+.secret-25-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  min-height: 100%;
+  padding: 1rem;
+  font-family: inherit;
+  font-size: 1.35rem;
+  font-weight: 800;
+  line-height: 1.15;
+  text-align: center;
+  color: #1e1338;
+  background: linear-gradient(135deg, #fde68a 0%, #fbbf24 55%, #f59e0b 100%);
+  border: 2px solid #fffbeb;
+  border-radius: 16px;
+  cursor: pointer;
+  box-shadow:
+    0 0 22px rgba(251, 191, 36, 0.65),
+    0 0 42px rgba(216, 180, 254, 0.45);
+  animation:
+    magicAppear 1.1s cubic-bezier(0.22, 1, 0.36, 1) forwards,
+    magicPulse 2.8s ease-in-out 1.1s infinite alternate;
+}
+
+.secret-25-btn[hidden] {
+  display: none;
+}
+
+.secret-25-sub {
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.secret-25-btn:hover {
+  transform: scale(1.04);
+}

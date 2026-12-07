@@ -733,3 +733,23 @@ renderGrid();
     }
   });
 })();
+
+/* ============================================================================
+   SORPRESA SECRETA DEL 25 DE DICIEMBRE EN LA GRILLA
+   ============================================================================ */
+(() => {
+  const btn = document.getElementById("secret-25-btn");
+  if (!btn) return;
+
+  const now = new Date();
+  const isDec25OrLater = now.getMonth() === 11 && now.getDate() >= 25;
+  const isSecretTest = new URLSearchParams(window.location.search).get("test25") === "1";
+
+  if (isDec25OrLater || isSecretTest) {
+    btn.hidden = false;
+  }
+
+  btn.addEventListener("click", () => {
+    alert("🎄 ¡Feliz Navidad! Acá va tu sorpresa final del 25.");
+  });
+})();
