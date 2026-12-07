@@ -52,20 +52,19 @@ const ADVENT_DAYS = [
   },
   {
     day: 16,
-    icon: "🎵",
-    title: "Canción del día",
-    type: "message",
-    text: "Una canción para escuchar hoy mientras tomás algo rico y te ponés en modo navideño.",
-    linkLabel: "Escuchar canción 🎧",
-    linkUrl: "https://www.youtube.com/watch?v=aAkMkVFwAoo",
+    icon: "🎀",
+    title: "Desde lejos se que te amo y te adoro!",
+    type: "image",
+    imageUrl: "https://placehold.co/600x400/b91c1c/fffbeb?text=Foto+Especial",
+    text: "¿Llegaste esperando este dia? No me lo esperaba la verdad, aqui un arte... Jeje. Hecho por @"
   },
   {
     day: 17,
     icon: "📸",
-    title: "Recuerdo especial",
+    title: "¿Recuerdas esto?",
     type: "image",
-    imageUrl: "https://placehold.co/600x400/b91c1c/fffbeb?text=Foto+Especial",
-    text: "Una foto que me gusta mucho y quería dejar guardada en este calendario.",
+    imageUrl: "assets/fotominecraft.png",
+    text: "Es una foto de donde estaba nuestro mundo de MC. ¿Que tal si le dices a mi yo que te de un paseito por alli?",
   },
   {
     day: 18,
