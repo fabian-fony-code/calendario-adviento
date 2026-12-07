@@ -77,7 +77,7 @@ const ADVENT_DAYS = [
       "Nimo",
       "xxXTerminatorDestrozaCulosRompeHogaresXxx",
     ],
-    correctIndex: 1,
+    correctIndex: 0,
     rewardText: "¡Correcto! De todas formas lo hubiese llamado DestrozaCulos...",
   },
   {
