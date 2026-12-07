@@ -684,3 +684,11 @@ body {
 .secret-25-btn:hover {
   transform: scale(1.04);
 }
+
+.pdf-viewer {
+  width: 100%;
+  min-height: 62vh;
+  border: none;
+  border-radius: 12px;
+  background: #ffffff;
+}

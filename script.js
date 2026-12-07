@@ -261,6 +261,15 @@ function openDayModal(item) {
     body.appendChild(img);
   }
 
+  if (item.type === "pdf" && item.pdfUrl) {
+    const viewer = document.createElement("iframe");
+    viewer.src = item.pdfUrl;
+    viewer.title = item.title;
+    viewer.className = "pdf-viewer";
+    viewer.loading = "lazy";
+    body.appendChild(viewer);
+  }
+
   if (item.type === "voucher") {
     const box = document.createElement("div");
     box.className = "voucher-box";
@@ -745,8 +754,8 @@ renderGrid();
     day: 25,
     icon: "✨",
     title: "25 de Diciembre — ¡Feliz Navidad!",
-    type: "image",
-    imageUrl: "assets/carta25.png", // <-- Cambiá esto por la ruta real de tu imagen
+    type: "pdf",
+    pdfUrl: "assets/carta25.pdf",
     text: "Una carta especial para cerrar este diciembre juntos.",
   };
 
