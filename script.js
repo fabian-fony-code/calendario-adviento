@@ -735,17 +735,34 @@ renderGrid();
 })();
 
 /* ============================================================================
-   SORPRESA SECRETA DEL 25 DE DICIEMBRE (PERSISTENTE EN LA GRILLA)
+   SORPRESA SECRETA DEL 25 DE DICIEMBRE (CONECTADA A openDayModal + ZOOM)
    ============================================================================ */
 (() => {
   const grid = document.getElementById("calendar-grid");
   if (!grid) return;
 
-  const now = new Date();
-  const isDec25OrLater = now.getMonth() === 11 && now.getDate() >= 25;
-  const isSecretTest = new URLSearchParams(window.location.search).get("test25") === "1";
+  const SECRET_25_DATA = {
+    day: 25,
+    icon: "✨",
+    title: "25 de Diciembre — ¡Feliz Navidad!",
+    type: "image",
+    imageUrl: "assets/carta25.png", // <-- Cambiá esto por la ruta real de tu imagen
+    text: "Una carta especial para cerrar este diciembre juntos.",
+  };
 
-  if (!isDec25OrLater && !isSecretTest) return;
+  function isSecret25Available() {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("test25") === "1") return true;
+
+    const today = getCurrentCalendarDate();
+    if (today.year > CONFIG.year) return true;
+    if (today.year < CONFIG.year) return false;
+    if (today.month > CONFIG.month) return true;
+    if (today.month < CONFIG.month) return false;
+    return today.day >= 25;
+  }
+
+  if (!isSecret25Available()) return;
 
   function ensureSecret25Button() {
     let btn = document.getElementById("secret-25-btn");
@@ -754,11 +771,14 @@ renderGrid();
       btn.type = "button";
       btn.id = "secret-25-btn";
       btn.className = "secret-25-btn";
-      btn.innerHTML = `✨ 25<br /><span class="secret-25-sub">¡Feliz Navidad! 🎁</span>`;
+      btn.innerHTML = `${SECRET_25_DATA.icon} 25<br /><span class="secret-25-sub">¡Feliz Navidad! 🎁</span>`;
       btn.addEventListener("click", () => {
-        alert("🎄 ¡Feliz Navidad! Acá va tu sorpresa final del 25.");
+        saveOpenedDay(25);
+        renderStatusBar();
+        openDayModal(SECRET_25_DATA);
       });
     }
+
     btn.hidden = false;
     if (grid.lastElementChild !== btn) {
       grid.appendChild(btn);
