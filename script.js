@@ -76,10 +76,10 @@ const ADVENT_DAYS = [
     options: [
       "Leon",
       "Nimo",
-      "xxXTerminatorDestrozaCulosRompeHogaresXxx",
+      "Canserbero",
     ],
     correctIndex: 0,
-    rewardText: "¡Correcto! De todas formas lo hubiese llamado DestrozaCulos...",
+    rewardText: "¡Correcto! De todas formas lo hubiese llamado Charlie Kirk...",
   },
   {
     day: 19,
@@ -111,7 +111,7 @@ const ADVENT_DAYS = [
     icon: "🎄",
     title: "Otro recuerdito...",
     type: "image",
-    imageUrl: "",
+    imageUrl: "assets/capturalucayyo.png",
     text: "¿Recuerdas, amor? Cuando juntamos nuestras manos, para formar un corazoncito!"
   },
   {
