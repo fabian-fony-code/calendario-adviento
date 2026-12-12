@@ -31,7 +31,7 @@ const ADVENT_DAYS = [
     title: "¡Empieza el calendario, mi vida!",
     type: "image",
     imageUrl: "assets/imagendelosmiis.png",
-    text: "Y empezaremos con un pequeño recordatorio de nuestros miis que creamos! ¿Como estaran esos dos? La ultima vez que los vi, estaban casados, y a punto de tener un niño! Seguramente estaran medio viejitos ahora con todo lo que paso.",
+    text: "Y empezaremos con un pequeño recordatorio de nuestros miis que creamos! ¿Como estaran esos dos? La ultima vez que los vi, estaban casados! Asi que abri el juego y... Bueno, estan columpiando de chill!",
   },
   {
     day: 14,
