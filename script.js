@@ -56,8 +56,8 @@ const ADVENT_DAYS = [
     icon: "🎀",
     title: "Desde lejos se que te amo y te adoro!",
     type: "image",
-    imageUrl: "https://placehold.co/600x400/b91c1c/fffbeb?text=Foto+Especial",
-    text: "¿Llegaste esperando este dia? No me lo esperaba la verdad, aqui un arte... Jeje. Hecho por @"
+    imageUrl: "assets/artehechoporkokomimi.png",
+    text: "¿Llegaste esperando este dia? No me lo esperaba la verdad, aqui un arte... Jeje. Hecho por @kokogirly"
   },
   {
     day: 17,
