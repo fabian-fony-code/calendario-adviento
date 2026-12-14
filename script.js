@@ -167,6 +167,58 @@ function isDayUnlocked(dayNumber) {
   return today.day >= dayNumber;
 }
 
+function getCountdownText(dayNumber) {
+  const now = new Date();
+  let targetMs;
+
+  if (CONFIG.utcOffsetHours === null) {
+    targetMs = new Date(CONFIG.year, CONFIG.month - 1, dayNumber, 0, 0, 0).getTime();
+  } else {
+    targetMs =
+      Date.UTC(CONFIG.year, CONFIG.month - 1, dayNumber, 0, 0, 0) -
+      CONFIG.utcOffsetHours * 3600000;
+  }
+
+  const diff = targetMs - now.getTime();
+  if (diff <= 0) return null;
+
+  const totalSec = Math.floor(diff / 1000);
+  const days = Math.floor(totalSec / 86400);
+  const hours = Math.floor((totalSec % 86400) / 3600);
+  const mins = Math.floor((totalSec % 3600) / 60);
+  const secs = totalSec % 60;
+
+  const pad = (n) => String(n).padStart(2, "0");
+
+  if (days > 0) {
+    return `${days}d ${pad(hours)}h ${pad(mins)}m`;
+  }
+  return `${pad(hours)}:${pad(mins)}:${pad(secs)}`;
+}
+
+function updateDoorCountdowns() {
+  const doors = document.querySelectorAll(".door.locked");
+  let anyJustUnlocked = false;
+
+  doors.forEach((card) => {
+    const dayNum = Number(card.dataset.day);
+    const label = card.querySelector(".door-label");
+    if (!dayNum || !label) return;
+
+    const countdown = getCountdownText(dayNum);
+    if (countdown) {
+      label.textContent = `⏳ ${countdown}`;
+    } else {
+      anyJustUnlocked = true;
+    }
+  });
+
+  if (anyJustUnlocked) {
+    renderGrid();
+    renderStatusBar();
+  }
+}
+
 function saveOpenedDay(dayNumber) {
   openedDays.add(dayNumber);
   localStorage.setItem(STORAGE_KEY, JSON.stringify([...openedDays]));
@@ -208,15 +260,18 @@ function renderGrid() {
     const card = document.createElement("button");
     card.type = "button";
     card.className = "door";
+    card.dataset.day = item.day;
     if (item.day === 24) card.classList.add("special-24");
     if (!unlocked) card.classList.add("locked");
     if (opened) card.classList.add("opened");
+
+    const countdown = !unlocked ? getCountdownText(item.day) : null;
 
     card.innerHTML = `
       <span class="door-number">${item.day}</span>
       <span class="door-icon">${unlocked ? item.icon : "🔒"}</span>
       <span class="door-label">${
-        !unlocked ? "Bloqueado" : opened ? "Abierto ✓" : "¡Abrir!"
+        !unlocked ? `⏳ ${countdown || "Bloqueado"}` : opened ? "Abierto ✓" : "¡Abrir!"
       }</span>
     `;
 
@@ -490,6 +545,8 @@ document.getElementById("modal-overlay").addEventListener("click", (e) => {
 initSnow();
 renderStatusBar();
 renderGrid();
+updateDoorCountdowns();
+setInterval(updateDoorCountdowns, 1000);
 
 /* ============================================================================
    ZOOM INTERACTIVO AL HACER CLICK EN IMÁGENES
