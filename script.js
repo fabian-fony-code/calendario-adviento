@@ -7,7 +7,7 @@ const CONFIG = {
   // Desfase horario respecto a UTC:
   // -5 para Perú/Colombia/Ecuador | -3 para Argentina/Chile
   // Poné null si querés usar la hora local del dispositivo que abre la página.
-  utcOffsetHours: -5,
+  utcOffsetHours: null,
 
   // ⚠️ MODO PRUEBA: Ponelo en true mientras editás para poder abrir TODOS los días.
   // Antes de compartir el link definitivo, cambialo a false.
@@ -157,29 +157,23 @@ function getCurrentCalendarDate() {
   };
 }
 
+function getTargetDayMs(dayNumber) {
+  if (CONFIG.utcOffsetHours === null) {
+    return new Date(CONFIG.year, CONFIG.month - 1, dayNumber, 0, 0, 0).getTime();
+  }
+  return (
+    Date.UTC(CONFIG.year, CONFIG.month - 1, dayNumber, 0, 0, 0) -
+    CONFIG.utcOffsetHours * 3600000
+  );
+}
+
 function isDayUnlocked(dayNumber) {
   if (CONFIG.previewUnlockAll) return true;
-  const today = getCurrentCalendarDate();
-  if (today.year > CONFIG.year) return true;
-  if (today.year < CONFIG.year) return false;
-  if (today.month > CONFIG.month) return true;
-  if (today.month < CONFIG.month) return false;
-  return today.day >= dayNumber;
+  return Date.now() >= getTargetDayMs(dayNumber);
 }
 
 function getCountdownText(dayNumber) {
-  const now = new Date();
-  let targetMs;
-
-  if (CONFIG.utcOffsetHours === null) {
-    targetMs = new Date(CONFIG.year, CONFIG.month - 1, dayNumber, 0, 0, 0).getTime();
-  } else {
-    targetMs =
-      Date.UTC(CONFIG.year, CONFIG.month - 1, dayNumber, 0, 0, 0) -
-      CONFIG.utcOffsetHours * 3600000;
-  }
-
-  const diff = targetMs - now.getTime();
+  const diff = getTargetDayMs(dayNumber) - Date.now();
   if (diff <= 0) return null;
 
   const totalSec = Math.floor(diff / 1000);
