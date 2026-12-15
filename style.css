@@ -692,3 +692,97 @@ body {
   border-radius: 12px;
   background: #ffffff;
 }
+
+.ribbon-unwrapping {
+  position: relative;
+  overflow: hidden;
+}
+
+/* Cinta horizontal + moño central */
+.ribbon-unwrapping::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      to bottom,
+      transparent 0 44%,
+      #ef4444 44% 56%,
+      transparent 56% 100%
+    ),
+    radial-gradient(circle at center, #fbbf24 0 12px, #dc2626 13px 22px, transparent 23px);
+  animation: ribbonOpenHorizontal 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Cinta vertical */
+.ribbon-unwrapping::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 21;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      to right,
+      transparent 0 44%,
+      #f87171 44% 56%,
+      transparent 56% 100%
+    );
+  animation: ribbonOpenVertical 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes ribbonOpenHorizontal {
+  0% {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+    transform: scale(1);
+  }
+  55% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    clip-path: inset(0 48% 0 48%);
+    transform: scale(1.08);
+  }
+}
+
+@keyframes ribbonOpenVertical {
+  0% {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+    transform: scale(1);
+  }
+  55% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    clip-path: inset(48% 0 48% 0);
+    transform: scale(1.08);
+  }
+}
+
+@keyframes giftPopOpen {
+  0% {
+    opacity: 0;
+    transform: scale(0.72) translateY(18px) rotate(-1.5deg);
+    box-shadow: 0 0 0 rgba(251, 191, 36, 0);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.03) translateY(-3px) rotate(0.5deg);
+    box-shadow: 0 0 28px rgba(251, 191, 36, 0.45);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0) rotate(0deg);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+  }
+}
+
+.gift-open-anim {
+  animation: giftPopOpen 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}

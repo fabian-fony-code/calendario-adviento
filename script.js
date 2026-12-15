@@ -349,8 +349,15 @@ function openDayModal(item) {
   if (item.type === "game_catch") {
     renderCatchGame(body, item);
   }
-
+  
+  const modalCard = overlay.querySelector(".modal") || overlay.firstElementChild;
+  if (modalCard) {
+    modalCard.classList.remove("gift-open-anim", "ribbon-unwrapping");
+    void modalCard.offsetWidth;
+    modalCard.classList.add("gift-open-anim", "ribbon-unwrapping");
+  }
   overlay.classList.remove("hidden");
+
 }
 
 function closeModal() {
