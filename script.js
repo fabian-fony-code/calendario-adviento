@@ -94,8 +94,8 @@ const ADVENT_DAYS = [
     icon: "🖼️",
     title: "Que bonitos los gays!",
     type: "image",
-    imageUrl: "https://placehold.co/600x400/143642/fbbf24?text=Arte+Dia+20",
-    text: "Dia 20! Oye, ya queda poquito para llegar al dia 24, que onda? Quieres llegar antes? Pues espera 4 dias! Hecho por @",
+    imageUrl: "assets/arteportwentyone.png",
+    text: "Dia 20! Oye, ya queda poquito para llegar al dia 24, que onda? Quieres llegar antes? Pues espera 4 dias! Hecho por @Twenty_One_321",
   },
   {
     day: 21,
