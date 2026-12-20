@@ -103,8 +103,8 @@ const ADVENT_DAYS = [
     title: "Otra cancion para empezar este dia!",
     type: "message",
     linkLabel: "Escuchala, mi amor! 💜",
-    linkUrl: "https://www.youtube.com/watch?v=gaA7RAy5rYg",
-    text: "Una cancion conocida, pero bastante linda de igual manera, mi corazon mio! Te adoro.",
+    linkUrl: "https://www.youtube.com/watch?v=W3zbkhMVSU4",
+    text: "La cancion la conoci hace poquito, y me encanta, asi como tu me encantas. Te adoro.",
   },
   {
     day: 22,
